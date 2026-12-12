@@ -1,0 +1,27 @@
+[
+  {
+    "id": "sample-five-finger-c",
+    "name": "Exercise: five fingers in C",
+    "file": "five-finger-c.mid"
+  },
+  {
+    "id": "sample-c-major-scale",
+    "name": "Exercise: C major scale",
+    "file": "c-major-scale.mid"
+  },
+  {
+    "id": "sample-mary",
+    "name": "Mary Had a Little Lamb",
+    "file": "mary.mid"
+  },
+  {
+    "id": "sample-twinkle",
+    "name": "Twinkle Twinkle Little Star",
+    "file": "twinkle.mid"
+  },
+  {
+    "id": "sample-ode-to-joy",
+    "name": "Ode to Joy (Beethoven)",
+    "file": "ode-to-joy.mid"
+  }
+]

@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Note detection options</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { margin: 0; font-family: var(--font-sans, system-ui, sans-serif); color: var(--foreground, inherit); }
+  h2 { font-size: 15px; margin: 22px 0 8px; }
+  p.lead { margin: 0 0 6px; color: var(--muted-foreground, #888); font-size: 13px; line-height: 1.45; }
+  .zones { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 10px 0 4px; }
+  .zone { border: 1px solid var(--border, #8884); border-radius: var(--radius, 8px); padding: 10px 12px; font-size: 12px; line-height: 1.4; }
+  .zone b { display: block; font-size: 13px; margin-bottom: 2px; }
+  .zone.good { border-color: var(--success, #2a2); }
+  .zone.mid { border-color: var(--warning, #c90); }
+  .zone.bad { border-color: var(--destructive, #c33); }
+  /* latency axis */
+  .axis { position: relative; margin: 8px 0 0; }
+  .lane { display: grid; grid-template-columns: 170px 1fr; align-items: center; gap: 10px; height: 26px; font-size: 12px; }
+  .track { position: relative; height: 12px; border-radius: 6px; background: var(--secondary, #8882); }
+  .band { position: absolute; top: 0; height: 12px; border-radius: 6px; }
+  .tag { position: absolute; top: -1px; font-size: 11px; white-space: nowrap; color: var(--muted-foreground, #888); }
+  .budget { position: absolute; top: -4px; bottom: -4px; width: 0; border-left: 2px dashed var(--foreground, #888); opacity: .55; }
+  .ticks { display: grid; grid-template-columns: 170px 1fr; gap: 10px; font-size: 11px; color: var(--muted-foreground, #888); }
+  .ticks div:last-child { position: relative; height: 16px; }
+  .ticks span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+  /* matrix */
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th, td { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--border, #8884); vertical-align: top; }
+  th { font-weight: 600; color: var(--muted-foreground, #888); font-size: 11px; }
+  tr.pick td { background: var(--accent-surface, #8881); }
+  td:first-child { font-weight: 600; min-width: 120px; }
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: 0; }
+  .g { background: var(--success, #2a2); } .y { background: var(--warning, #c90); } .r { background: var(--destructive, #c33); } .n { background: var(--muted-foreground, #888); opacity:.5 }
+  .note { font-size: 11px; color: var(--muted-foreground, #888); margin-top: 8px; line-height: 1.45; }
+  .flow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; margin-top: 6px; }
+  .box { border: 1px solid var(--border, #8884); border-radius: var(--radius, 8px); padding: 6px 9px; }
+  .box.opt { border-style: dashed; }
+  .arrow { color: var(--muted-foreground, #888); }
+  .wrap { overflow-x: auto; }
+  @media (max-width: 560px) { .zones { grid-template-columns: 1fr; } .lane, .ticks { grid-template-columns: 110px 1fr; } }
+</style>
+</head>
+<body>
+
+<p class="lead">How fast each option answers "which keys are down?", against the ~100 ms you need for feedback to feel instant. Grey bars are where the number is a claim or estimate, not something measured.</p>
+
+<div class="axis" id="lat"></div>
+
+<h2>Side by side</h2>
+<div class="wrap">
+<table>
+  <thead><tr><th>Option</th><th>Accuracy on piano</th><th>Speed (live use)</th><th>Runs in browser</th><th>Download</th><th>Setup for you</th><th>Licence / upkeep</th></tr></thead>
+  <tbody>
+    <tr class="pick"><td>Key profiles<br><span style="font-weight:400">(our own, record 61 keys)</span></td>
+      <td><span class="dot n"></span>Unmeasured. Expected near-perfect single notes, ~90%+ small chords</td>
+      <td><span class="dot g"></span>~50–95 ms (estimate)</td>
+      <td><span class="dot g"></span>Yes, plain TypeScript</td>
+      <td><span class="dot g"></span>A few KB</td>
+      <td><span class="dot y"></span>Play each key once, ~3 min; redo per keyboard/sound</td>
+      <td><span class="dot g"></span>Ours</td></tr>
+    <tr><td>Spotify basic-pitch</td>
+      <td><span class="dot y"></span>71% of notes (standard piano test)</td>
+      <td><span class="dot r"></span>~0.3–1 s; works on 2 s chunks</td>
+      <td><span class="dot g"></span>Yes (TensorFlow.js)</td>
+      <td><span class="dot g"></span>&lt; 1 MB</td>
+      <td><span class="dot g"></span>None</td>
+      <td><span class="dot y"></span>Apache-2.0; untouched since 2023</td></tr>
+    <tr><td>Google Magenta<br>Onsets &amp; Frames</td>
+      <td><span class="dot g"></span>95% (full model; browser version unmeasured)</td>
+      <td><span class="dot r"></span>Whole recordings only</td>
+      <td><span class="dot y"></span>Yes, but offline API</td>
+      <td><span class="dot r"></span>30–60 MB</td>
+      <td><span class="dot g"></span>None</td>
+      <td><span class="dot r"></span>Apache-2.0; abandoned since 2021</td></tr>
+    <tr><td>ByteDance piano<br>(Kong et al.)</td>
+      <td><span class="dot g"></span>97%</td>
+      <td><span class="dot r"></span>Needs ~10 s of audio</td>
+      <td><span class="dot y"></span>Only via unofficial ports</td>
+      <td><span class="dot r"></span>172 MB</td>
+      <td><span class="dot g"></span>None</td>
+      <td><span class="dot r"></span>Apache-2.0; archived</td></tr>
+    <tr><td>New low-latency research<br>(Mobile-AMT, JKU 2025)</td>
+      <td><span class="dot y"></span>Mobile-AMT ~96% (not truly live); JKU live version ~37%</td>
+      <td><span class="dot y"></span>Claimed 10–175 ms</td>
+      <td><span class="dot r"></span>No browser build</td>
+      <td><span class="dot y"></span>~6M parameters</td>
+      <td><span class="dot g"></span>None</td>
+      <td><span class="dot y"></span>JKU public (Apache-2.0); Mobile-AMT not public</td></tr>
+    <tr><td>Streaming transformer<br>(Wei et al. 2025)</td>
+      <td><span class="dot g"></span>97%</td>
+      <td><span class="dot r"></span>~380 ms</td>
+      <td><span class="dot r"></span>Too heavy</td>
+      <td><span class="dot r"></span>Large</td>
+      <td><span class="dot g"></span>None</td>
+      <td><span class="dot r"></span>Research code only</td></tr>
+    <tr><td>Essentia multi-pitch<br>(Klapuri method)</td>
+      <td><span class="dot n"></span>No piano test; built for melodies, weak on chords</td>
+      <td><span class="dot g"></span>Frame by frame</td>
+      <td><span class="dot g"></span>Yes (WASM)</td>
+      <td><span class="dot y"></span>Several MB</td>
+      <td><span class="dot g"></span>None</td>
+      <td><span class="dot y"></span>AGPL-3.0 (copyleft); active</td></tr>
+    <tr><td>Simple peak picking<br>(frequency peaks)</td>
+      <td><span class="dot r"></span>Fine for single notes; octave mistakes in chords</td>
+      <td><span class="dot g"></span>Very fast</td>
+      <td><span class="dot g"></span>Yes</td>
+      <td><span class="dot g"></span>None</td>
+      <td><span class="dot g"></span>None</td>
+      <td><span class="dot g"></span>Ours</td></tr>
+  </tbody>
+</table>
+</div>
+<p class="note">Accuracy numbers are from each project's own paper on the MAESTRO piano test set (note onsets, ±50 ms), so they compare models to each other, not to your keyboard. Key profiles have no published number because nobody has tried this exact setup; the first build step measures it. Sources: docs/research/polyphonic-note-detection.md.</p>
+
+<h2>What fits where</h2>
+<div class="zones">
+  <div class="zone good"><b>Live feedback (wait mode, play-along)</b>Key profiles. Simple peak picking only as a single-note fallback.</div>
+  <div class="zone mid"><b>Day one, before key profiles exist</b>basic-pitch: slow but needs no setup. Fine for wait mode, not play-along.</div>
+  <div class="zone bad"><b>Not live, maybe later</b>Magenta, ByteDance: could score a recorded take after you finish. Research models: watch for public code.</div>
+</div>
+
+<h2>Proposed setup</h2>
+<div class="flow">
+  <span class="box">Keyboard line-in</span><span class="arrow">→</span>
+  <span class="box">Key-profile detector<br><small>always on, all 61 keys</small></span><span class="arrow">→</span>
+  <span class="box opt">Expected-notes boost<br><small>toggle, only helps expected notes</small></span><span class="arrow">→</span>
+  <span class="box">Wait mode / play-along / stats</span>
+</div>
+<div class="flow">
+  <span class="box opt">basic-pitch<br><small>fallback + second opinion</small></span>
+  <span class="arrow">and</span>
+  <span class="box opt">Accuracy test tool<br><small>built first, scores every option on your keys</small></span>
+</div>
+
+<script>
+  // latency lanes on a log scale from 10 ms to 10 s
+  const lanes = [
+    ["Key profiles", 50, 95, "est"],
+    ["Peak picking", 30, 60, "est"],
+    ["Low-latency research", 10, 175, "est"],
+    ["Streaming transformer", 380, 380, "ok"],
+    ["basic-pitch (sliding)", 300, 1000, "est"],
+    ["ByteDance / Magenta", 2000, 10000, "ok"],
+  ];
+  const min = Math.log10(10), max = Math.log10(10000);
+  const x = v => ((Math.log10(v) - min) / (max - min)) * 100;
+  const el = document.getElementById("lat");
+  const colour = n => n < 100 ? "var(--success,#2a2)" : n < 500 ? "var(--warning,#c90)" : "var(--destructive,#c33)";
+  for (const [name, lo, hi, kind] of lanes) {
+    const lane = document.createElement("div"); lane.className = "lane";
+    const label = document.createElement("div"); label.textContent = name;
+    const track = document.createElement("div"); track.className = "track";
+    const band = document.createElement("div"); band.className = "band";
+    const w = Math.max(x(hi) - x(lo), 1.6);
+    band.style.left = x(lo) + "%"; band.style.width = w + "%";
+    band.style.background = colour(hi);
+    if (kind === "est") band.style.opacity = ".5";
+    const budget = document.createElement("div"); budget.className = "budget"; budget.style.left = x(100) + "%";
+    const tag = document.createElement("span"); tag.className = "tag";
+    tag.textContent = lo === hi ? lo + " ms" : (hi >= 1000 ? (lo/1000) + "–" + (hi/1000) + " s" : lo + "–" + hi + " ms");
+    const right = x(hi) + 1.5;
+    if (right > 80) { tag.style.right = (100 - x(lo) + 1.5) + "%"; } else { tag.style.left = right + "%"; }
+    track.append(budget, band, tag); lane.append(label, track); el.append(lane);
+  }
+  const ticks = document.createElement("div"); ticks.className = "ticks";
+  const blank = document.createElement("div"); const t = document.createElement("div");
+  for (const [v, s] of [[10,"10 ms"],[100,"100 ms (feels instant)"],[1000,"1 s"],[10000,"10 s"]]) {
+    const sp = document.createElement("span"); sp.textContent = s; sp.style.left = x(v) + "%";
+    if (v === 10) sp.style.transform = "none"; if (v === 10000) sp.style.transform = "translateX(-100%)";
+    t.append(sp);
+  }
+  ticks.append(blank, t); el.append(ticks);
+</script>
+</body>
+</html>
